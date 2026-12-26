@@ -1,10 +1,14 @@
 # AD5X Control Center — Community Edition
 
-## [⬇ Descargar APK para Android](https://github.com/kokozero/ad5x-control-center/releases/download/v0.6.0-ce.3/AD5X-Control-Center-Community-v0.6.0-ce.3.apk)
+## [⬇ Descargar APK para Android](https://github.com/kokozero/ad5x-control-center/releases/download/v0.6.1-ce.1/AD5X-Control-Center-Community-v0.6.1-ce.1.apk)
 
-**v0.6.0-ce.3** · Versión preliminar · Android 8.0+ · [Todas las versiones](https://github.com/kokozero/ad5x-control-center/releases)
+**v0.6.1-ce.1** · Versión preliminar · Android 8.0+ · [Todas las versiones](https://github.com/kokozero/ad5x-control-center/releases)
 
 Español · [🇬🇧 English](README.md) · [简体中文](README.zh-CN.md)
+
+**Español · English · 简体中文 · Français · Deutsch · Português · Italiano · 日本語 · Polski · Nederlands · 한국어**
+
+Al iniciar sin preferencias, la app usa el idioma de Android o el inglés si no está disponible. Tu selección manual tiene prioridad y se guarda en el dispositivo.
 
 **Una segunda vida para tu vieja tablet Android: conviértela en un panel de impresión 3D.**
 
@@ -21,7 +25,7 @@ Aplicación libre, gratuita y de red local para la Flashforge AD5X. Nació al re
 ## Funciones
 
 - Progreso, tiempo restante y transcurrido, capas, estado de impresión y hora estimada de finalización a partir de una lectura reciente.
-- Selector de español, inglés y chino simplificado y vista grande de solo lectura con progreso, hora de finalización, temperaturas y estado del filamento.
+- Selector de 11 idiomas y vista grande de solo lectura con progreso, hora de finalización, temperaturas y estado del filamento.
 - Temperaturas reales y objetivos del extrusor y la cama, gráfica de 15 minutos que continúa mientras el servicio de monitorización en primer plano está activo.
 - Datos de IFS, velocidad y ventilador de capa cuando los informa el firmware.
 - Pausar, reanudar, cancelar, precalentar en reposo, apagar calentadores, ajustar velocidad y ventilador, con restricciones de estado y confirmación.
@@ -59,6 +63,12 @@ Son funciones previstas, todavía no disponibles, y no tienen fechas de lanzamie
 
 **¡Ayúdanos a dar forma a la próxima versión!** [Comparte tus ideas, sugerencias o problemas en GitHub Issues](https://github.com/kokozero/ad5x-control-center/issues).
 
+## Colaboradores de la comunidad
+
+Un miembro de la comunidad propuso registrar en el dispositivo el número de impresiones, los materiales y los colores. Estudiaremos añadir gráficas y exportación a CSV y JSON. Los colores configurados por sí solos no indican cuánto filamento se ha consumido.
+
+[Consulta las aportaciones y cómo aparecer en los créditos](CREDITS.md#community-contributors).
+
 ## Compatibilidad
 
 | Elemento | Estado |
@@ -66,9 +76,9 @@ Son funciones previstas, todavía no disponibles, y no tienen fechas de lanzamie
 | Impresora | Flashforge AD5X, modo Solo LAN |
 | Android | 8.0 o posterior (API 26); SDK objetivo 34 |
 | Equipo de referencia | Galaxy Tab A8 SM-X200 con Android 14 y AD5X, usado con la edición personal predecesora |
-| Interfaz | Español, inglés y chino simplificado; documentación bilingüe |
+| Interfaz | 11 idiomas con documentación en tres idiomas |
 | Cámara | Opcional, depende del accesorio y firmware |
-| Versión | 0.6.0-ce.3, candidata comunitaria |
+| Versión | 0.6.1-ce.1, candidata comunitaria |
 
 El identificador Android `es.ad5x.control.community` es independiente de la edición privada original. Puede coexistir con ella y empieza con sus propios ajustes e historial vacíos. La actualización de las ediciones comunitarias oficiales 0.4.0-ce.1 y 0.5.0-ce.1 conserva su identificador y certificado de firma; se pretende conservar ajustes e historial instalando sobre la anterior. La candidata supera la compilación, las pruebas automáticas y las simulaciones en navegador; El creador ha confirmado posteriormente la monitorización móvil mediante VPN privada en su configuración. Quedan pendientes otras pruebas Android/firmware y la consulta real de GitHub. No garantizamos otros modelos o firmwares.
 

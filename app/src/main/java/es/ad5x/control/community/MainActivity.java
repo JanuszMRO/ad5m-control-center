@@ -97,14 +97,12 @@ public class MainActivity extends Activity {
         }
     }
         static String defaultUiLanguage(){
-            java.util.Locale locale=java.util.Locale.getDefault();
-            return "zh".equals(locale.getLanguage()) && ("Hans".equals(locale.getScript()) ||
-                (locale.getScript().isEmpty() && ("CN".equals(locale.getCountry()) || "SG".equals(locale.getCountry())))) ? "zh":"es";
+            return Languages.detect(java.util.Locale.getDefault());
         }
     private class Bridge {
         @JavascriptInterface public String getUiLanguage(){return prefs.getString("uiLanguage",defaultUiLanguage());}
         @JavascriptInterface public void setUiLanguage(String language){
-            prefs.edit().putString("uiLanguage","zh".equals(language)?"zh":"en".equals(language)?"en":"es").apply();
+            prefs.edit().putString("uiLanguage",Languages.valid(language)).apply();
             runOnUiThread(new Runnable(){public void run(){MonitorService.refreshLanguage();}});
         }
         @JavascriptInterface public String getDashboardMode(){return "instrument".equals(prefs.getString("dashboardMode","normal"))?"instrument":"normal";}
@@ -133,7 +131,7 @@ public class MainActivity extends Activity {
                 if("share".equals(action)){
                     Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain")
                         .putExtra(Intent.EXTRA_TEXT,project);
-                    target=Intent.createChooser(share,zh?"分享应用":en?"Share the app":"Compartir la aplicación");
+                    target=Intent.createChooser(share,Languages.get(getUiLanguage(),0,zh?"分享应用":en?"Share the app":"Compartir la aplicación"));
                 }else{
                     String url=project;
                     if("contribute".equals(action))url+="/blob/main/CONTRIBUTING.md";
@@ -142,6 +140,7 @@ public class MainActivity extends Activity {
                         String body=bug?(en?"Steps to reproduce:\n\nExpected:\n\nWhat happened:":"Pasos para reproducirlo:\n\nResultado esperado:\n\nQué ocurrió:")
                             :(en?"What would you like to do?\n\nHow would this help?":"¿Qué te gustaría hacer?\n\n¿En qué te ayudaría?");
                         if(zh)body=bug?"重现步骤：\n\n预期结果：\n\n实际结果：":"希望增加什么功能？\n\n它能解决什么问题？";
+                        body=Languages.get(getUiLanguage(),bug?14:15,body).replace(" / ",":\n\n");
                         url+="/issues/new?title="+android.net.Uri.encode(zh?(bug?"[问题] ":"[建议] "):(bug?"[Bug] ":"[Idea] "))
                             +"&body="+android.net.Uri.encode(body);
                     }else if(!"project".equals(action))return;
@@ -149,7 +148,7 @@ public class MainActivity extends Activity {
                 }
                 try{startActivity(target);}
                 catch(RuntimeException e){
-                    android.widget.Toast.makeText(MainActivity.this,zh?"未找到兼容的应用":en?"No compatible app found":"No hay una aplicación compatible",android.widget.Toast.LENGTH_LONG).show();
+                    android.widget.Toast.makeText(MainActivity.this,Languages.get(getUiLanguage(),13,zh?"未找到兼容的应用":en?"No compatible app found":"No hay una aplicación compatible"),android.widget.Toast.LENGTH_LONG).show();
                 }
             }});
         }

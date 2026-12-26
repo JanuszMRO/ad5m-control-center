@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1-ce.1
+
+- Added French, German, Portuguese, Italian, Japanese, Polish, Dutch and Korean to the three existing interface languages.
+- Android language detection, saved manual override and offline translations for monitoring alerts.
+- Translation reviews welcome. See [translation notes](docs/LANGUAGES.md).
+
 ## 0.6.0-ce.3
 
 - 简体中文 · Simplified Chinese dashboard, alerts and community drafts. Persistent three-language selector.

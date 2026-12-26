@@ -40,7 +40,7 @@ public final class MonitorService extends Service {
     private SharedPreferences prefs;
 
     private String language(){return prefs.getString("uiLanguage",MainActivity.defaultUiLanguage());}
-    private String tr(String es,String en,String zh){String lang=language();return "zh".equals(lang)?zh:"en".equals(lang)?en:es;}
+    private String tr(String es,String en,String zh){String lang=language();return "zh".equals(lang)?zh:"es".equals(lang)?es:Languages.notification(lang,en);}
     static void refreshLanguage(){
         MonitorService svc=instance;
         if(svc==null||svc.destroyed||!MonitorState.isRunning())return;
