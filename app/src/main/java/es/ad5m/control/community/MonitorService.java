@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-package es.ad5x.control.community;
+package es.ad5m.control.community;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -22,12 +22,12 @@ import java.util.concurrent.TimeUnit;
 
 /** User-visible foreground service; queries the known printer without a WebView. */
 public final class MonitorService extends Service {
-    private static final String CHANNEL="ad5x_monitor";
+    private static final String CHANNEL="ad5m_monitor";
     private static final int NOTICE=51;
-    private static final String ALERT_CHANNEL="ad5x_job_alerts";
+    private static final String ALERT_CHANNEL="ad5m_job_alerts";
     private static volatile MonitorService instance;
     interface Permit {boolean canSend();}
-    static final String ACTION_STOP="es.ad5x.control.community.STOP_MONITOR";
+    static final String ACTION_STOP="es.ad5m.control.community.STOP_MONITOR";
     private final ScheduledExecutorService executor=Executors.newSingleThreadScheduledExecutor();
     private ScheduledFuture<?> scheduled;
     private volatile long token=0;
@@ -52,16 +52,16 @@ public final class MonitorService extends Service {
     @Override public void onCreate(){
         super.onCreate();
         prefs=getSharedPreferences("local_printer",MODE_PRIVATE);
-        jobs=getSharedPreferences("ad5x_jobs",MODE_PRIVATE);
+        jobs=getSharedPreferences("ad5m_jobs",MODE_PRIVATE);
         instance=this;
         NotificationManager nm=getSystemService(NotificationManager.class);
         if(nm!=null)createChannels(nm);
     }
     private void createChannels(NotificationManager nm){
-        NotificationChannel channel=new NotificationChannel(CHANNEL,tr("Monitor AD5X","AD5X monitor","AD5X 监控"),NotificationManager.IMPORTANCE_LOW);
+        NotificationChannel channel=new NotificationChannel(CHANNEL,tr("Monitor AD5M","AD5M monitor","AD5M 监控"),NotificationManager.IMPORTANCE_LOW);
         channel.setDescription(tr("Mantiene visible la supervisión local de la impresora 3D.","Keeps local printer monitoring visible.","显示打印机的本地监控状态。"));
         nm.createNotificationChannel(channel);
-        NotificationChannel alerts=new NotificationChannel(ALERT_CHANNEL,tr("Avisos de impresión AD5X","AD5X print alerts","AD5X 打印提醒"),NotificationManager.IMPORTANCE_DEFAULT);
+        NotificationChannel alerts=new NotificationChannel(ALERT_CHANNEL,tr("Avisos de impresión AD5M","AD5M print alerts","AD5M 打印提醒"),NotificationManager.IMPORTANCE_DEFAULT);
         alerts.setDescription(tr("Finalización, cancelación, errores y desconexión durante una impresión.","Completion, cancellation, errors and lost connection during a print.","打印完成、取消、出错或打印期间连接中断。"));
         nm.createNotificationChannel(alerts);
     }
@@ -72,7 +72,7 @@ public final class MonitorService extends Service {
         PendingIntent stopPending=PendingIntent.getService(this,51,stop,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
         return new Notification.Builder(this,CHANNEL)
             .setSmallIcon(R.drawable.ic_monitor)
-            .setContentTitle(tr("AD5X · Monitorización activa","AD5X · Monitoring active","AD5X · 正在监控"))
+            .setContentTitle(tr("AD5M · Monitorización activa","AD5M · Monitoring active","AD5M · 正在监控"))
             .setContentText(tr("Registrando temperaturas en segundo plano.","Recording temperatures in the background.","正在后台记录温度。"))
             .setContentIntent(openPending).setOngoing(true).setOnlyAlertOnce(true)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
@@ -141,14 +141,14 @@ public final class MonitorService extends Service {
         String k=key(sn);
         MonitorService svc=instance;
         if(svc!=null&&k.equals(svc.trackerKey)&&svc.tracker!=null)return svc.tracker.history();
-        return new JobTracker(ctx.getSharedPreferences("ad5x_jobs",MODE_PRIVATE).getString(k,"{}")).history();
+        return new JobTracker(ctx.getSharedPreferences("ad5m_jobs",MODE_PRIVATE).getString(k,"{}")).history();
     }
     static double observedSeconds(Context ctx,String sn){
         if(sn==null||sn.isEmpty())return 0;
         String k=key(sn);
         MonitorService svc=instance;
         if(svc!=null&&k.equals(svc.trackerKey)&&svc.tracker!=null)return svc.tracker.observedSeconds();
-        return new JobTracker(ctx.getSharedPreferences("ad5x_jobs",MODE_PRIVATE).getString(k,"{}")).observedSeconds();
+        return new JobTracker(ctx.getSharedPreferences("ad5m_jobs",MODE_PRIVATE).getString(k,"{}")).observedSeconds();
     }
     private void record(long id,PrinterClient.Result result){
         if(!MonitorState.isCurrent(id))return;
@@ -161,7 +161,7 @@ public final class MonitorService extends Service {
         if(prefs.getBoolean("alertsEnabled",true)&&MonitorState.isCurrent(id)){
             for(JobTracker.Alert alert:alerts)notifyAlert(alert);
             if(WorkshopStore.remind(this,k,t.observedSeconds()))
-                notifyAlert(new JobTracker.Alert("AD5X · Mantenimiento","Se ha alcanzado el intervalo configurado. Consulta Taller → Mantenimiento.","AD5X · Maintenance","The configured interval has been reached. See Workshop → Maintenance.","AD5X · 维护","已达到设定的维护间隔。请查看工具箱 → 维护。"));
+                notifyAlert(new JobTracker.Alert("AD5M · Mantenimiento","Se ha alcanzado el intervalo configurado. Consulta Taller → Mantenimiento.","AD5M · Maintenance","The configured interval has been reached. See Workshop → Maintenance.","AD5M · 维护","已达到设定的维护间隔。请查看工具箱 → 维护。"));
         }
     }
     private void notifyAlert(JobTracker.Alert alert){

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-package es.ad5x.control.community;
+package es.ad5m.control.community;
 
 import org.json.JSONObject;
 import org.json.JSONArray;

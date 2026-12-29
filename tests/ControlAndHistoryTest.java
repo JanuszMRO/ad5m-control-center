@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-package es.ad5x.control.community;
+package es.ad5m.control.community;
 import org.json.JSONObject;
 import org.json.JSONArray;
 import java.util.List;
@@ -45,6 +45,23 @@ public final class ControlAndHistoryTest {
         ck(!ControlPolicy.verified(speed,active,"a.3mf",20)&&ControlPolicy.verified(speed,d("printing","a.3mf",31).put("printSpeedAdjust",120),"a.3mf",20),"speed readback");
         ck(ControlPolicy.verified(fan,d("printing","a.3mf",31).put("coolingFanSpeed",45),"a.3mf",20),"fan readback");
         ck(ControlPolicy.verified(heat,d("ready","",0).put("rightTargetTemp",240).put("platTargetTemp",75),"",0),"custom profile readback");
+        ControlPolicy.Action lightOn=ControlPolicy.parse("LIGHT_ON"),lightOff=ControlPolicy.parse("LIGHT_OFF");
+        ck(lightOn!=null&&lightOff!=null,"light commands parsed");
+        ck("lightControl_cmd".equals(ControlPolicy.payload(lightOn).getString("cmd"))&&"open".equals(ControlPolicy.payload(lightOn).getJSONObject("args").getString("status")),"light on payload");
+        ck("close".equals(ControlPolicy.payload(lightOff).getJSONObject("args").getString("status")),"light off payload");
+        ck(ControlPolicy.allowed(lightOn,d("ready","",0),"",-1).isEmpty()&&ControlPolicy.allowed(lightOff,active,"a.3mf",20).isEmpty(),"light allowed when ready or printing");
+        ck(ControlPolicy.verified(lightOn,d("ready","",0).put("lightStatus","open"),"",-1),"light on readback");
+        ck(ControlPolicy.verified(lightOff,d("ready","",0).put("lightStatus","close"),"",-1),"light off readback");
+        ControlPolicy.Action temp=ControlPolicy.parse("TEMP:220:60");
+        ck(temp!=null,"custom temp parsed");
+        ck(ControlPolicy.parse("TEMP:281:60")==null&&ControlPolicy.parse("TEMP:220:111")==null,"reject temp outside bounds");
+        ck("temperatureCtl_cmd".equals(ControlPolicy.payload(temp).getString("cmd"))&&ControlPolicy.payload(temp).getJSONObject("args").getInt("rightNozzle")==220&&ControlPolicy.payload(temp).getJSONObject("args").getInt("platform")==60,"custom temp payload");
+        ck(ControlPolicy.allowed(temp,d("ready","",0),"",-1).isEmpty(),"custom temp allowed when ready");
+        ck(ControlPolicy.allowed(temp,active,"a.3mf",20).isEmpty(),"custom temp allowed during active print");
+        ck(ControlPolicy.allowed(temp,d("pause","a.3mf",30),"a.3mf",20).isEmpty(),"custom temp allowed when paused");
+        ck(!ControlPolicy.allowed(temp,active,"b.3mf",20).isEmpty(),"custom temp blocked on changed job");
+        ck(!ControlPolicy.allowed(temp,d("ready","",0).put("errorCode","E001"),"",-1).isEmpty(),"custom temp blocked on error");
+        ck(ControlPolicy.verified(temp,d("ready","",0).put("rightTargetTemp",220).put("platTargetTemp",60),"",-1),"custom temp readback");
         MonitorState.clear();
         long token=MonitorState.begin(),now=System.currentTimeMillis();
         MonitorState.record(token,r(active),now);

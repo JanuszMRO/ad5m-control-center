@@ -3,7 +3,7 @@
 const I=typeof I18n!=="undefined"?I18n:require("./i18n.js");
 const bi=(es,en)=>I.pair(es,en);
 const dec=v=>Number(v).toLocaleString(I.locale(),{maximumFractionDigits:1});
-let instrumentMode=false, checkedRaw=null, checkedAt=0, planAmounts=["","","",""];
+let instrumentMode=false, checkedRaw=null, checkedAt=0, planAmounts=[""];
 function finiteField(o,k,min,max){
   if(!o||o[k]===null||o[k]===undefined||typeof o[k]==="boolean"||(typeof o[k]==="string"&&!o[k].trim()))return null;
   const n=Number(o[k]);return Number.isFinite(n)&&n>=min&&n<=max?n:null;
@@ -27,21 +27,6 @@ function finishLabel(stamp,now=Date.now()){
   if(d.toDateString()===tomorrow.toDateString())return bi("Mañana ","Tomorrow ")+hh;
   return d.toLocaleDateString(I.locale(),{day:"numeric",month:"short"})+" "+hh;
 }
-function loadedSlots(raw){
-  const infos=raw&&raw.matlStationInfo&&Array.isArray(raw.matlStationInfo.slotInfos)?raw.matlStationInfo.slotInfos:null;
-  if(!infos)return null;
-  const rows=infos.filter(x=>x&&typeof x==="object");
-  const zeroBased=rows.some(x=>finiteField(x,"slotId",0,4)===0);
-  let loaded=[];
-  for(let i=1;i<=4;i++){
-    const slot=rows.filter(x=>finiteField(x,"slotId",0,4)===i-(zeroBased?1:0));
-    if(slot.length!==1)return null;
-    const present=slot[0].hasFilament;
-    if(present===true||present===1||present==="true"||present==="1")loaded.push(i);
-    else if(!(present===false||present===0||present==="false"||present==="0"))return null;
-  }
-  return loaded.length?loaded:null;
-}
 function stockForSlot(spools,slot){
   if(!Array.isArray(spools))return null;
   const matches=spools.filter(s=>s&&s.slot===slot&&Number.isFinite(s.g)&&s.g>=0&&s.g<=10000);
@@ -52,36 +37,32 @@ function autoFilament(raw,spools,sampledAt,now=Date.now()){
     return {status:"idle"};
   const estimate=finiteField(raw,"estimatedRightWeight",0.0001,100000);
   if(estimate===null)return {status:"noestimate"};
-  const loaded=loadedSlots(raw);
-  if(!loaded)return {status:"unknown",estimate};
-  const items=loaded.map(slot=>stockForSlot(spools,slot));
-  if(items.some(s=>!s))return {status:"incomplete",estimate};
-  const stock=items.reduce((sum,s)=>sum+s.g,0);
-  return {status:stock<estimate?"low":"total",estimate,stock,loaded};
+  const spool=stockForSlot(spools,1);
+  if(!spool)return {status:"incomplete",estimate};
+  return {status:spool.g<estimate?"low":"total",estimate,stock:spool.g,loaded:[1]};
 }
 function checkPlan(amounts,spools){
   let rows=[],low=false,unknown=false,invalid=false;
-  for(let i=0;i<4;i++){
-    const raw=amounts[i];
-    if(raw===null||raw===undefined||String(raw).trim()==="")continue;
+  const raw=Array.isArray(amounts)?amounts[0]:amounts;
+  if(raw!==null&&raw!==undefined&&String(raw).trim()!==""){
     const need=Number(raw);
-    if(!Number.isFinite(need)||need<0||need>100000){invalid=true;continue;}
-    if(need===0)continue;
-    const spool=stockForSlot(spools,i+1);
-    const status=!spool?"unknown":spool.g<need?"low":"ok";
-    if(status==="unknown")unknown=true;if(status==="low")low=true;
-    rows.push({slot:i+1,need,stock:spool?spool.g:null,status});
+    if(!Number.isFinite(need)||need<0||need>100000)invalid=true;
+    else if(need>0){
+      const spool=stockForSlot(spools,1);
+      const status=!spool?"unknown":spool.g<need?"low":"ok";
+      if(status==="unknown")unknown=true;if(status==="low")low=true;
+      rows.push({slot:1,need,stock:spool?spool.g:null,status});
+    }
   }
   return {status:invalid?"invalid":low?"low":unknown?"unknown":rows.length?"ok":"empty",rows};
 }
 function describeAuto(result){
   switch(result.status){
-    case "low":return {level:"warning",short:bi("Revisar stock de filamento","Check filament stock"),detail:bi("Stock IFS registrado: ","Recorded IFS stock: ")+dec(result.stock)+" g < "+dec(result.estimate)+bi(" g estimados para el trabajo completo."," g estimated for the entire job.")};
-    case "total":return {level:"neutral",short:bi("Sin déficit total detectado","No total deficit detected"),detail:dec(result.stock)+" g / "+dec(result.estimate)+bi(" g estimados · confirma cada color."," g estimated · check each colour.")};
-    case "incomplete":return {level:"neutral",short:bi("Inventario IFS incompleto","Incomplete IFS inventory"),detail:bi("Asigna las bobinas cargadas en Taller → Bobinas. Estimación del trabajo: ","Assign loaded spools in Workshop → Spools. Job estimate: ")+dec(result.estimate)+" g."};
-    case "unknown":return {level:"neutral",short:bi("IFS no confirmado","IFS not confirmed"),detail:bi("No hay información completa de todas las ranuras. Estimación del trabajo: ","Information for all slots is incomplete. Job estimate: ")+dec(result.estimate)+" g."};
-    case "noestimate":return {level:"neutral",short:bi("Sin estimación del firmware","No firmware estimate"),detail:bi("Comprueba los gramos del laminador por ranura.","Check slicer grams per slot.")};
-    default:return {level:"neutral",short:bi("Comprobar filamento","Check filament"),detail:bi("Comprueba los gramos por ranura antes de imprimir.","Check grams per slot before printing.")};
+    case "low":return {level:"warning",short:bi("Revisar stock de filamento","Check filament stock"),detail:bi("Bobina activa registrada: ","Active spool stock: ")+dec(result.stock)+" g < "+dec(result.estimate)+bi(" g estimados para el trabajo completo."," g estimated for the entire job.")};
+    case "total":return {level:"neutral",short:bi("Sin déficit detectado","No deficit detected"),detail:dec(result.stock)+" g / "+dec(result.estimate)+bi(" g estimados · confirma la bobina."," g estimated · verify spool.")};
+    case "incomplete":return {level:"neutral",short:bi("Sin bobina activa asignada","No active spool assigned"),detail:bi("Asigna la bobina cargada en Taller → Bobinas. Estimación del trabajo: ","Assign the loaded spool in Workshop → Spools. Job estimate: ")+dec(result.estimate)+" g."};
+    case "noestimate":return {level:"neutral",short:bi("Sin estimación del firmware","No firmware estimate"),detail:bi("Comprueba los gramos del laminador.","Check slicer grams.")};
+    default:return {level:"neutral",short:bi("Comprobar filamento","Check filament"),detail:bi("Comprueba los gramos necesarios antes de imprimir.","Check required grams before printing.")};
   }
 }
 function refreshFilament(){
@@ -104,16 +85,15 @@ function renderPlanResult(){
   const spools=typeof workshop!=="undefined"&&mode==="live"?workshop.spools:[];
   const r=checkPlan(planAmounts,spools);
   const messages={
-    empty:bi("Introduce los gramos previstos en al menos una ranura.","Enter planned grams for at least one slot."),
+    empty:bi("Introduce los gramos previstos para comprobar la bobina activa.","Enter planned grams to check the active spool."),
     invalid:bi("Introduce cantidades válidas entre 0 y 100 000 g.","Enter valid amounts between 0 and 100,000 g."),
-    low:bi("Aviso: al menos una bobina tiene menos gramos registrados de los necesarios.","Warning: at least one spool has less recorded stock than required."),
-    unknown:bi("Faltan datos de inventario para las ranuras indicadas.","Inventory data is missing for the specified slots."),
-    ok:bi("Según el inventario registrado, las ranuras indicadas cubren tu estimación. Confirma el stock real.","According to recorded inventory, the specified slots cover your estimate. Verify actual stock.")
+    low:bi("Aviso: la bobina activa tiene menos gramos registrados de los necesarios.","Warning: the active spool has less recorded stock than required."),
+    unknown:bi("Faltan datos de inventario para la bobina activa.","No active spool assigned in inventory."),
+    ok:bi("Según el inventario registrado, la bobina activa cubre tu estimación. Confirma el stock real.","According to recorded inventory, the active spool covers your estimate. Verify actual stock.")
   };
   $("checkResult").textContent=messages[r.status];$("checkResult").className="control-status "+(r.status==="low"?"pending":r.status==="ok"?"success":r.status==="invalid"?"error":"");
-  for(let i=1;i<=4;i++){
-    const spool=stockForSlot(spools,i),row=r.rows.find(x=>x.slot===i),el=$("checkStock"+i),res=$("checkSlotResult"+i);
-    if(!el||!res)continue;
+  const spool=stockForSlot(spools,1),row=r.rows[0],el=$("checkStock1"),res=$("checkSlotResult1");
+  if(el&&res){
     el.textContent=spool?spool.name+" · "+dec(spool.g)+" g":bi("Sin bobina asignada","No spool assigned");
     res.textContent=!row?"—":row.status==="low"?bi("Faltan ","Short by ")+dec(row.need-row.stock)+" g":row.status==="ok"?bi("Margen ","Margin ")+dec(row.stock-row.need)+" g":bi("Stock desconocido","Stock unknown");
     res.className="check-slot-result "+(row?row.status:"");
@@ -121,17 +101,15 @@ function renderPlanResult(){
 }
 function renderFilamentCheck(){
   const box=$("checkRows");box.replaceChildren();
-  for(let i=1;i<=4;i++){
-    const row=document.createElement("div"),name=document.createElement("strong"),stock=document.createElement("small"),label=document.createElement("label"),input=document.createElement("input"),res=document.createElement("span");
-    row.className="check-slot";name.textContent="IFS "+i;stock.id="checkStock"+i;
-    label.textContent=bi("Gramos previstos","Planned grams");input.type="number";input.min=0;input.max=100000;input.step="any";input.inputMode="decimal";input.value=planAmounts[i-1];
-    input.addEventListener("input",()=>{planAmounts[i-1]=input.validity.badInput?"invalid":input.value;renderPlanResult();});
-    input.setAttribute("aria-label",bi("Gramos previstos IFS ","Planned grams IFS ")+i);
-    res.id="checkSlotResult"+i;label.append(input);row.append(name,stock,label,res);box.append(row);
-  }
+  const row=document.createElement("div"),name=document.createElement("strong"),stock=document.createElement("small"),label=document.createElement("label"),input=document.createElement("input"),res=document.createElement("span");
+  row.className="check-slot";name.textContent=I.t("Bobina activa");stock.id="checkStock1";
+  label.textContent=bi("Gramos previstos","Planned grams");input.type="number";input.min=0;input.max=100000;input.step="any";input.inputMode="decimal";input.value=planAmounts[0];
+  input.addEventListener("input",()=>{planAmounts[0]=input.validity.badInput?"invalid":input.value;renderPlanResult();});
+  input.setAttribute("aria-label",bi("Gramos previstos","Planned grams"));
+  res.id="checkSlotResult1";label.append(input);row.append(name,stock,label,res);box.append(row);
   refreshFilament();renderPlanResult();
 }
-function resetFilamentCheck(){planAmounts=["","","",""];if(typeof document!=="undefined"&&$("workshop").open&&activeTab==="check")renderFilamentCheck();}
+function resetFilamentCheck(){planAmounts=[""];if(typeof document!=="undefined"&&$("workshop").open&&activeTab==="check")renderFilamentCheck();}
 function refreshInstruments(raw,x,sampledAt){
   checkedRaw=raw;checkedAt=sampledAt;
   const finish=finishEstimate(raw,sampledAt);
@@ -162,8 +140,8 @@ function initInstruments(){
   $("languageButton").addEventListener("change",e=>I.set(e.target.value));
   $("filamentStatus").addEventListener("click",()=>{$("workshopButton").click();selectTab("check");});
   $("clearCheck").addEventListener("click",resetFilamentCheck);
-  window.addEventListener("ad5xlang",()=>{setInstrumentMode(instrumentMode,false);refreshFilament();});
+  window.addEventListener("ad5mlang",()=>{setInstrumentMode(instrumentMode,false);refreshFilament();});
   refreshFilament();
 }
 if(typeof window!=="undefined")document.addEventListener("DOMContentLoaded",initInstruments);
-if(typeof module!=="undefined")module.exports={finishEstimate,finishLabel,autoFilament,checkPlan,loadedSlots,stockForSlot,finiteField};
+if(typeof module!=="undefined")module.exports={finishEstimate,finishLabel,autoFilament,checkPlan,stockForSlot,finiteField};

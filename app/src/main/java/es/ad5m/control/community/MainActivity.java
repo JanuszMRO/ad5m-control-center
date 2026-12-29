@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-package es.ad5x.control.community;
+package es.ad5m.control.community;
 
 import android.Manifest;
 import android.app.Activity;
@@ -67,11 +67,13 @@ public class MainActivity extends Activity {
     }
     @Override protected void onPause() {
         visible=false;
+        CameraClient.closeStream();
         if (web != null) { web.evaluateJavascript("window.panelVisibility && window.panelVisibility(false)", null); web.onPause(); }
         super.onPause();
     }
     @Override protected void onDestroy() {
         camera.shutdownNow();
+        CameraClient.closeStream();
         if(updates!=null)updates.close();
         if (web != null) { web.removeJavascriptInterface("NativePanel"); web.destroy(); web = null; }
         super.onDestroy();
@@ -97,7 +99,7 @@ public class MainActivity extends Activity {
         }
     }
         static String defaultUiLanguage(){
-            return Languages.detect(java.util.Locale.getDefault());
+            return "en";
         }
     private class Bridge {
         @JavascriptInterface public String getUiLanguage(){return prefs.getString("uiLanguage",defaultUiLanguage());}
@@ -153,7 +155,7 @@ public class MainActivity extends Activity {
             }});
         }
         @JavascriptInterface public void openReleases(){
-            if(!visible)return;
+            if(!visible||UpdateChecker.RELEASES.isEmpty())return;
             runOnUiThread(new Runnable(){public void run(){
                 if(!visible||isFinishing())return;
                 try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(UpdateChecker.RELEASES)));}
@@ -200,7 +202,10 @@ public class MainActivity extends Activity {
             final String ip=prefs.getString("ip","");
             try{camera.execute(new Runnable(){public void run(){
                 String data="",error="";
-                try{data=CameraClient.snapshot(ip);}catch(Exception e){error="No hay imagen de la cámara. Comprueba que esté instalada y activa.";}
+                try{data=CameraClient.snapshot(ip);}catch(Exception e){
+                    android.util.Log.w("AD5M-Camera","Camera snapshot failed for "+ip,e);
+                    error="No hay imagen de la cámara. Comprueba que esté instalada y activa.";
+                }
                 finally{cameraBusy.set(false);}
                 final String result="window.cameraResult && window.cameraResult("+id+","+JSONObject.quote(data)+","+JSONObject.quote(error)+")";
                 runOnUiThread(new Runnable(){public void run(){if(visible&&web!=null&&ip.equals(prefs.getString("ip","")))web.evaluateJavascript(result,null);}});

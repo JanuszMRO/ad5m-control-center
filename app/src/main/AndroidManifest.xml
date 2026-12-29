@@ -1,10 +1,10 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="es.ad5x.control.community">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="es.ad5m.control.community">
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <application android:allowBackup="false" android:label="AD5X Control Center CE" android:icon="@drawable/ic_launcher"
+    <application android:allowBackup="false" android:label="AD5M Control Center CE" android:icon="@drawable/ic_launcher"
         android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="true"
         android:supportsRtl="true">
         <service android:name=".MonitorService" android:exported="false" android:foregroundServiceType="connectedDevice" android:stopWithTask="false"/>

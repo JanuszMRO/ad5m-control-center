@@ -24,7 +24,10 @@ The foreground monitor queries every ~3 seconds after success, ~5 seconds after 
 | rightTemp, rightTargetTemp | Extruder actual and target |
 | platTemp, platTargetTemp | Bed actual and target |
 | coolingFanSpeed, printSpeedAdjust | Reported percentage values |
-| matlStationInfo | IFS slot information if present |
+| internalFanSpeed, chamberFanSpeed | Internal and chamber fan speeds when reported |
+| lightStatus | Chamber LED light state (`open`/`close`) |
+| filamentStatus, rightFilamentType | Single-spool presence and filament type |
+| nozzleModel | Installed nozzle diameter/model when reported |
 | estimatedRightWeight | Firmware-reported weight estimate, not a sensor measurement |
 | errorCode | Error indication when available |
 
@@ -33,19 +36,19 @@ Data fields or semantics may vary by firmware. The implementation uses bounded n
 ## Guarded command families
 
 - `jobCtl_cmd` — only pause/continue/cancel for an identified, compatible active job.
-- `temperatureCtl_cmd` — idle preset heating or explicit safe-state heater shutdown.
+- `temperatureCtl_cmd` — idle preset heating, custom nozzle/bed target temperatures (`TEMP:<nozzle>:<bed>` in ready, printing, or paused states), or explicit safe-state heater shutdown.
 - `printerCtl_cmd` — individual speed (50–150%) or part-cooling fan (0–100%) adjustment during a compatible printing state.
+- `lightControl_cmd` — chamber LED light on/off (`status: "open"` / `"close"`) when recent printer state is available, verified via `lightStatus` readback.
 
 The app never starts a print, uploads G-code, sends arbitrary G-code, homes/moves axes or modifies firmware. Each request is displayed and confirmed, then native code checks state and polls again before sending once. Readback must match to show confirmation. In an ambiguous state or unsupported firmware, stop and use the printer's physical controls. Physical safety remains the user's responsibility.
 
 ## Optional camera
 
-A request to `http://<configured-private-ip>:8080/?action=snapshot` is attempted only while the camera tab is visible and enabled. A bounded JPEG response is expected. If available, users can explicitly open the local stream in their browser. This feature is not universally supported.
+Requests to `http://<configured-private-ip>:8080/?action=snapshot` (or persistent MJPEG stream fallback `http://<configured-private-ip>:8080/?action=stream` when `?action=snapshot` is unsupported) are attempted only while the camera tab is visible and enabled. Bounded JPEG frame extraction is enforced. Users can also explicitly open the local stream in their browser. This feature is not universally supported.
 
 ## References
 
 - Community protocol notes: https://github.com/Parallel-7/flashforge-api-docs/wiki/HTTP-REST-API
-- AD5X community documentation: https://github.com/Parallel-7/flashforge-api-docs/wiki/AD5X
 - Android foreground services: https://developer.android.com/about/versions/14/changes/fgs-types-required
 
 These references are for interoperability research; the project does not bundle the upstream documentation or vendor software.

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
-package es.ad5x.control.community;
+package es.ad5m.control.community;
 
 import android.content.Context;
 import android.content.SharedPreferences;
 import org.json.JSONObject;
 
 final class WorkshopStore {
-    private static SharedPreferences prefs(Context c){return c.getSharedPreferences("ad5x_workshop",Context.MODE_PRIVATE);}
+    private static SharedPreferences prefs(Context c){return c.getSharedPreferences("ad5m_workshop",Context.MODE_PRIVATE);}
     static String get(Context c,String sn){return prefs(c).getString(MonitorService.key(sn),"{}");}
     static String save(Context c,String sn,String raw){
         if(sn.isEmpty())return "Configura primero la impresora.";

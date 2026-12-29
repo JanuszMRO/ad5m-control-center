@@ -3,14 +3,14 @@ plugins {
     id 'com.android.application'
 }
 android {
-    namespace 'es.ad5x.control.community'
+    namespace 'es.ad5m.control.community'
     compileSdk 34
     defaultConfig {
-        applicationId 'es.ad5x.control.community'
+        applicationId 'es.ad5m.control.community'
         minSdk 26
         targetSdk 34
-        versionCode 6
-        versionName '0.6.1-ce.1'
+        versionCode 1
+        versionName '0.1.0-ad5m.1'
     }
     // Debug builds use the developer's standard local Android debug key.
     // Release APKs must be signed separately with a maintainer-owned key.

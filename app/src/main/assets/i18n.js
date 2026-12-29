@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 "use strict";
 var I18n=(()=>{
-const dictionaries=typeof module!=="undefined"?{en:require("./locales/en.js"),zh:require("./locales/zh.js"),fr:require("./locales/fr.js"),de:require("./locales/de.js"),pt:require("./locales/pt.js"),it:require("./locales/it.js"),ja:require("./locales/ja.js"),pl:require("./locales/pl.js"),nl:require("./locales/nl.js"),ko:require("./locales/ko.js")}:AD5XLocales;
+const dictionaries=typeof module!=="undefined"?{en:require("./locales/en.js"),zh:require("./locales/zh.js"),fr:require("./locales/fr.js"),de:require("./locales/de.js"),pt:require("./locales/pt.js"),it:require("./locales/it.js"),ja:require("./locales/ja.js"),pl:require("./locales/pl.js"),nl:require("./locales/nl.js"),ko:require("./locales/ko.js")}:AD5MLocales;
 const {en:english,zh:chinese}=dictionaries;
-let lang="es",nodes=[],attrs=[];
+let lang="en",nodes=[],attrs=[];
 function t(s){
  if(lang==="es")return s;
  const dict=dictionaries[lang];
@@ -19,13 +19,18 @@ function nativeText(text){
  const templates=[
    [/^Respuesta HTTP (\d+)\. Comprueba la red local y el firmware\.$/,(m)=>t("Respuesta HTTP ")+m[1]+t(". Comprueba la red local y el firmware.")],
    [/^(.+) No se envió la orden\.$/,(m)=>nativeText(m[1])+t(" No se envió la orden.")],
-   [/^(Pausar|Reanudar|Cancelar impresión|Apagar calentadores|Precalentar (?:PLA|PETG|TPU)|Velocidad \d+ %|Ventilador de capa \d+ %) · (comprobando estado actual…|confirmado por lectura de estado\.)$/,(m)=>{
+   [/^(Pausar|Reanudar|Cancelar impresión|Apagar calentadores|Encender luz|Apagar luz|Precalentar (?:PLA|PETG|TPU)|Velocidad \d+ %|Ventilador de capa \d+ %|Precalentar extrusor \d+ °C y cama \d+ °C) · (comprobando estado actual…|confirmado por lectura de estado\.)$/,(m)=>{
+     const temp=m[1].match(/^Precalentar extrusor (\d+) °C y cama (\d+) °C$/);
      if(lang!=="en"){
-       const label=m[1].replace(/^(Precalentar|Velocidad|Ventilador de capa) /,(_,k)=>k==="Precalentar"?t("Precalentar "):t(k)+" ");
-       return t(label)+t(" · "+m[2]);
+       const label=temp
+         ?t("Precalentar extrusor ")+temp[1]+t(" °C y cama ")+temp[2]+" °C"
+         :t(m[1].replace(/^(Precalentar|Velocidad|Ventilador de capa) /,(_,k)=>k==="Precalentar"?t("Precalentar "):t(k)+" "));
+       return label+t(" · "+m[2]);
      }
-     const label=m[1].replace(/^Precalentar /,"Preheat ").replace(/^Velocidad /,"Speed ").replace(/^Ventilador de capa /,"Part-cooling fan ");
-     return t(label)+" · "+(m[2].startsWith("comprobando")?"checking current state…":"confirmed by state reading.");
+     const label=temp
+       ?t("Precalentar extrusor ")+temp[1]+t(" °C y cama ")+temp[2]+" °C"
+       :t(m[1].replace(/^Precalentar /,"Preheat ").replace(/^Velocidad /,"Speed ").replace(/^Ventilador de capa /,"Part-cooling fan "));
+     return label+" · "+(m[2].startsWith("comprobando")?"checking current state…":"confirmed by state reading.");
    }]
  ];
  for(const [pattern,fn] of templates){const m=text.match(pattern);if(m)return fn(m);}
@@ -56,10 +61,10 @@ function apply(){
 function set(v,persist=true){
  lang=v==="es"||Object.prototype.hasOwnProperty.call(dictionaries,v)?v:"en";apply();
  if(persist&&typeof NativePanel!=="undefined"&&typeof NativePanel.setUiLanguage==="function")try{NativePanel.setUiLanguage(lang);}catch(_){}
- if(persist&&typeof window!=="undefined")window.dispatchEvent(new Event("ad5xlang"));
+ if(persist&&typeof window!=="undefined")window.dispatchEvent(new Event("ad5mlang"));
 }
 if(typeof document!=="undefined")document.addEventListener("DOMContentLoaded",()=>{
- collect();let initial="es";
+ collect();let initial="en";
  try{if(typeof NativePanel!=="undefined"&&typeof NativePanel.getUiLanguage==="function")initial=NativePanel.getUiLanguage();}catch(_){}
  set(initial,false);
 });

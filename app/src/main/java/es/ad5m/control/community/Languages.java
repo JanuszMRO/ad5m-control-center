@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-package es.ad5x.control.community;
+package es.ad5m.control.community;
 final class Languages {
  static final java.util.List<String> extra=java.util.Arrays.asList("fr","de","pt","it","ja","pl","nl","ko");
  static String valid(String code){
@@ -167,18 +167,18 @@ final class Languages {
     if(i<0)return text;
     String[] m=messages[i];
     switch(text){
-      case "AD5X monitor": return "AD5X · "+m[8];
+      case "AD5M monitor": return "AD5M · "+m[8];
       case "Keeps local printer monitoring visible.":
       case "Recording temperatures in the background.":return m[9];
-      case "AD5X print alerts":return "AD5X · "+m[10];
+      case "AD5M print alerts":return "AD5M · "+m[10];
       case "Completion, cancellation, errors and lost connection during a print.":return m[6]+" · "+m[3]+" · "+m[4]+" · "+m[5];
-      case "AD5X · Monitoring active":return "AD5X · "+m[8];
+      case "AD5M · Monitoring active":return "AD5M · "+m[8];
       case "Stop monitor":return m[1];
-      case "AD5X · Maintenance":return "AD5X · "+m[2];
-      case "AD5X · Offline":return "AD5X · "+m[5];
-      case "AD5X · Printer alert":return "AD5X · "+m[4];
-      case "AD5X · Print complete":return "AD5X · "+m[6];
-      case "AD5X · Print cancelled":return "AD5X · "+m[3];
+      case "AD5M · Maintenance":return "AD5M · "+m[2];
+      case "AD5M · Offline":return "AD5M · "+m[5];
+      case "AD5M · Printer alert":return "AD5M · "+m[4];
+      case "AD5M · Print complete":return "AD5M · "+m[6];
+      case "AD5M · Print cancelled":return "AD5M · "+m[3];
       case "No print data is being received. Check the printer.":return m[11];
       case "The printer reported an error.":return m[12];
       case "The configured interval has been reached. See Workshop → Maintenance.":return m[7];
@@ -186,7 +186,7 @@ final class Languages {
     for(String suffix:new String[]{" has completed."," was cancelled."}){
       if(text.endsWith(suffix)){
         String name=text.substring(0,text.length()-suffix.length());
-        return ("Your job".equals(name)?"AD5X":name)+" · "+m[suffix.startsWith(" has")?6:3];
+        return ("Your job".equals(name)?"AD5M":name)+" · "+m[suffix.startsWith(" has")?6:3];
       }
     }
     if(text.startsWith("Code ")&&text.endsWith(". Check the physical screen."))return m[12]+" "+text.substring(5,text.length()-". Check the physical screen.".length());

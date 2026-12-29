@@ -3,10 +3,10 @@
 <html lang="es">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>AD5X Control Center Community Edition</title><link rel="stylesheet" href="style.css"></head>
+<title>AD5M Control Center Community Edition</title><link rel="stylesheet" href="style.css"></head>
 <body>
 <header>
-  <div class="brand"><div class="brand-icon" aria-hidden="true">▰</div><div><h1>AD5X <span>Control Center</span></h1><p id="subtitle">Community Edition · monitor local</p></div></div>
+  <div class="brand"><div class="brand-icon" aria-hidden="true">▰</div><div><h1>AD5M <span>Control Center</span></h1><p id="subtitle">Community Edition · monitor local</p></div></div>
   <div class="header-actions"><span class="connection" id="connection"><i></i><span id="connectionText">Sin configurar</span></span><button id="monitorButton" class="quiet" hidden>Iniciar monitor</button><button id="demoButton" class="quiet">Demostración</button><select id="languageButton" class="language-switch" aria-label="Cambiar idioma"><option value="es" lang="es">Español</option><option value="en" lang="en">English</option><option value="zh" lang="zh-Hans">简体中文</option><option value="fr" lang="fr">Français</option><option value="de" lang="de">Deutsch</option><option value="pt" lang="pt">Português</option><option value="it" lang="it">Italiano</option><option value="ja" lang="ja">日本語</option><option value="pl" lang="pl">Polski</option><option value="nl" lang="nl">Nederlands</option><option value="ko" lang="ko">한국어</option></select><button id="settingsButton" class="primary">⚙ Ajustes</button></div>
 </header>
 <div class="status-row"><div id="banner" role="status" class="banner">Configura la conexión a tu impresora o explora la demostración.</div><button id="instrumentButton" class="quiet" type="button" aria-pressed="false">Vista grande</button><button id="controlsButton" class="primary">Controles</button><button id="historyButton" class="quiet">Historial</button><button id="workshopButton" class="quiet">Taller</button></div>
@@ -20,12 +20,9 @@
       <div class="job-bottom"><div><label>Transcurrido</label><strong id="elapsed">—</strong></div><div><label>Capa</label><strong id="layer">—</strong></div><div><label>Velocidad ajustada</label><strong id="speed">—</strong></div></div>
     </article>
     <article class="card material">
-      <div class="section-head"><h2>Estación de filamento <span>IFS</span></h2></div>
-      <div id="slots" class="slots">
-        <div class="slot"><div class="spool"></div><strong>IFS 1</strong><span>—</span><small>Sin datos</small></div>
-        <div class="slot"><div class="spool"></div><strong>IFS 2</strong><span>—</span><small>Sin datos</small></div>
-        <div class="slot"><div class="spool"></div><strong>IFS 3</strong><span>—</span><small>Sin datos</small></div>
-        <div class="slot"><div class="spool"></div><strong>IFS 4</strong><span>—</span><small>Sin datos</small></div>
+      <div class="section-head"><h2>Filamento <span>AD5M</span></h2></div>
+      <div id="slots" class="slots single-spool">
+        <div class="slot single"><div class="spool"></div><div class="slot-meta"><strong>Bobina activa</strong><span>—</span><small>Sin datos</small></div></div>
       </div>
       <button id="filamentStatus" class="filament-status" type="button">Comprobar filamento</button>
     </article>
@@ -73,12 +70,12 @@
   <h3>Distribución</h3>
   <label class="check"><input id="swapColumns" type="checkbox"> Intercambiar impresión y temperaturas</label>
   <label class="check"><input id="showGraph" type="checkbox" checked> Mostrar gráfica de temperaturas</label>
-  <label class="check"><input id="showSlots" type="checkbox" checked> Mostrar detalles de bobinas IFS</label>
+  <label class="check"><input id="showSlots" type="checkbox" checked> Mostrar detalles de la bobina</label>
   <p class="privacy">La gráfica sigue recopilando datos aunque la ocultes. Las temperaturas, el progreso, los avisos y los controles no se ocultan. El brillo no se modifica.</p>
   <div class="dialog-actions"><button id="resetAppearance" type="button" class="quiet">Restablecer diseño</button><button id="doneAppearance" type="button" class="primary">Listo</button></div>
 </dialog>
 <dialog id="helpDialog" class="preferences-dialog" aria-labelledby="helpTitle">
-  <div class="dialog-head"><div><h2 id="helpTitle">Ayúdanos a mejorar</h2><p>AD5X Control Center · 0.6.1-ce.1</p></div><button id="closeHelp" class="quiet" type="button" aria-label="Cerrar ayuda">✕</button></div>
+  <div class="dialog-head"><div><h2 id="helpTitle">Ayúdanos a mejorar</h2><p>AD5M Control Center · 0.1.0-ad5m.1</p></div><button id="closeHelp" class="quiet" type="button" aria-label="Cerrar ayuda">✕</button></div>
   <p>Los informes y sugerencias son públicos. Revisa el borrador en GitHub antes de enviarlo. Necesitarás una cuenta.</p>
   <div class="help-grid">
     <button class="primary" data-help="bug">Comunicar un error</button>
@@ -94,7 +91,7 @@
   <p id="helpError" role="alert" hidden>No se pudo abrir esta opción en tu dispositivo.</p>
 </dialog>
 <dialog id="updatesDialog" class="preferences-dialog">
-  <div class="dialog-head"><div><h2>Actualizaciones</h2><p>Community Edition · 0.6.1-ce.1</p></div><button id="closeUpdates" type="button" class="quiet" aria-label="Cerrar actualizaciones">✕</button></div>
+  <div class="dialog-head"><div><h2>Actualizaciones</h2><p>Community Edition · 0.1.0-ad5m.1</p></div><button id="closeUpdates" type="button" class="quiet" aria-label="Cerrar actualizaciones">✕</button></div>
   <label class="check"><input id="autoUpdates" type="checkbox"> Avisarme de nuevas versiones</label>
   <p class="privacy">Opcional. Si lo activas, la app consulta GitHub por HTTPS como máximo una vez cada 24 horas mientras el panel está visible. No envía datos de la impresora, PIN, número de serie ni historial. No instala ni descarga actualizaciones automáticamente.</p>
   <div id="updateStatus" class="control-status" role="status">No se han buscado actualizaciones.</div>
@@ -103,7 +100,7 @@
 </dialog>
 <dialog id="settings">
   <form id="configForm">
-    <div class="dialog-head"><div><h2>Conectar impresora</h2><p>AD5X en la misma red wifi y en modo Solo LAN.</p></div><button type="button" class="quiet" id="closeSettings" aria-label="Cerrar ajustes">✕</button></div>
+    <div class="dialog-head"><div><h2>Conectar impresora</h2><p>AD5M en la misma red wifi y en modo Solo LAN.</p></div><button type="button" class="quiet" id="closeSettings" aria-label="Cerrar ajustes">✕</button></div>
     <label for="ip">Dirección IP local</label><input id="ip" name="ip" type="text" inputmode="decimal" placeholder="192.168.1.50" required autocomplete="off">
     <label for="serial">Número de serie (SN)</label><input id="serial" name="serial" type="text" placeholder="Número completo de tu impresora" required autocapitalize="off" autocomplete="off">
     <label for="pin">PIN / Check Code (Printer ID)</label><div class="pin-row"><input id="pin" name="pin" type="password" placeholder="Código de vinculación" required autocomplete="off" autocapitalize="off"><button id="showPin" type="button" class="quiet">Ver</button></div>
@@ -115,7 +112,7 @@
   </form>
 </dialog>
 <dialog id="controls" class="control-dialog">
-  <div class="dialog-head"><div><h2>Controles de la AD5X</h2><p id="controlDevice">Esperando conexión</p></div><button type="button" class="quiet" id="closeControls" aria-label="Cerrar controles">✕</button></div>
+  <div class="dialog-head"><div><h2>Controles de la AD5M</h2><p id="controlDevice">Esperando conexión</p></div><button type="button" class="quiet" id="closeControls" aria-label="Cerrar controles">✕</button></div>
   <div class="control-status" id="controlStatus" role="status">Selecciona una acción.</div>
   <h3>Impresión activa</h3>
   <div class="action-grid job-actions"><button type="button" data-command="PAUSE">⏸ Pausar</button><button type="button" data-command="RESUME">▶ Reanudar</button><button type="button" class="danger" data-command="CANCEL">■ Cancelar impresión</button></div>
@@ -123,7 +120,14 @@
     <div><label for="speedInput">Velocidad (%) · <span id="currentSpeed">—</span> actual</label><div class="input-action"><input id="speedInput" type="number" min="50" max="150" step="1" value="100"><button data-command="SPEED">Aplicar</button></div></div>
     <div><label for="fanInput">Ventilador de capa (%) · <span id="currentFan">—</span> actual</label><div class="input-action"><input id="fanInput" type="number" min="0" max="100" step="1" value="100"><button data-command="FAN">Aplicar</button></div></div>
   </div>
-  <h3>Precalentamiento <small>Solo en reposo</small></h3>
+  <h3>Luz de cámara · <span id="currentLight">—</span></h3>
+  <div class="action-grid two-col"><button type="button" data-command="LIGHT_ON">Encender luz</button><button type="button" data-command="LIGHT_OFF">Apagar luz</button></div>
+  <h3>Ajustar temperaturas <small>En reposo o durante la impresión</small></h3>
+  <div class="adjust-grid">
+    <div><label for="tempNozzleInput">Extrusor objetivo (°C)</label><div class="input-action"><input id="tempNozzleInput" type="number" min="0" max="280" step="1" value="210"></div></div>
+    <div><label for="tempBedInput">Cama caliente objetivo (°C)</label><div class="input-action"><input id="tempBedInput" type="number" min="0" max="110" step="1" value="50"><button data-command="TEMP">Aplicar</button></div></div>
+  </div>
+  <h3>Precalentamiento rápido <small>Solo en reposo</small></h3>
   <div class="action-grid">
     <button type="button" class="preset" data-command="PLA"><strong>PLA</strong><span>210 °C · cama 50 °C</span></button>
     <button type="button" class="preset" data-command="PETG"><strong>PETG</strong><span>235 °C · cama 60 °C</span></button>
@@ -131,7 +135,7 @@
   </div>
   <button type="button" class="quiet cool" data-command="COOL">Apagar calentadores</button>
   <p class="privacy">Comprueba los valores de tu filamento y permanece junto a la impresora durante el precalentamiento. Detener el monitor no apaga los calentadores. No se inicia una impresión desde este panel. En una emergencia, utiliza los controles físicos de la impresora.</p>
-  <p class="privacy">Las órdenes requieren confirmación; si la lectura no confirma el resultado, verifica la pantalla de la AD5X.</p>
+  <p class="privacy">Las órdenes requieren confirmación; si la lectura no confirma el resultado, verifica la pantalla de la AD5M.</p>
 </dialog>
 <dialog id="jobHistory" class="history-dialog">
   <div class="dialog-head"><div><h2>Historial de impresiones</h2><p>Trabajos observados por este panel · guardados en la tablet</p></div><button type="button" class="quiet" id="closeHistory" aria-label="Cerrar historial">✕</button></div>
@@ -140,7 +144,7 @@
   <p class="privacy">Se guardan hasta 200 trabajos desde esta versión. Si no se observa un estado final, se marca como sin confirmar.</p>
 </dialog>
 <dialog id="workshop" class="workshop-dialog">
-  <div class="dialog-head"><div><h2>Taller AD5X</h2><p id="workshopNote">Herramientas y datos de tu impresora</p></div><button type="button" class="quiet" id="closeWorkshop" aria-label="Cerrar taller">✕</button></div>
+  <div class="dialog-head"><div><h2>Taller AD5M</h2><p id="workshopNote">Herramientas y datos de tu impresora</p></div><button type="button" class="quiet" id="closeWorkshop" aria-label="Cerrar taller">✕</button></div>
   <nav class="tabs" aria-label="Herramientas del taller">
     <button data-tab="cost" type="button">Costes</button><button data-tab="spools" type="button">Bobinas</button><button data-tab="check" type="button">Filamento</button><button data-tab="stats" type="button">Estadísticas</button><button data-tab="maintenance" type="button">Mantenimiento</button><button data-tab="profiles" type="button">Perfiles</button><button data-tab="camera" type="button">Cámara</button>
   </nav>
@@ -169,7 +173,7 @@
         <label>Material<select id="spoolMaterial"><option>PLA</option><option>PETG</option><option>TPU</option><option value="Otro">Otro</option></select></label>
         <label>Gramos restantes<input id="spoolGrams" type="number" min="0" max="10000" step="any" value="1000" required></label>
         <label>Precio (€/kg)<input id="spoolPrice" type="number" min="0" max="10000" step="any" placeholder="0" required></label>
-        <label>Ubicación<select id="spoolSlot"><option value="0">Reserva</option><option value="1">IFS 1</option><option value="2">IFS 2</option><option value="3">IFS 3</option><option value="4">IFS 4</option></select></label>
+        <label>Ubicación<select id="spoolSlot"><option value="0">Reserva</option><option value="1">Bobina activa</option></select></label>
         <div class="field-action"><button type="submit" class="primary" id="saveSpool">Añadir bobina</button><button type="button" id="cancelSpool" class="quiet" hidden>Cancelar edición</button></div>
       </div>
     </form>
@@ -180,8 +184,8 @@
     <div class="tool-head"><h3>Comprobación de filamento</h3><span class="small-tag">Stock manual</span></div>
     <div class="check-summary" id="checkAuto" role="status"></div>
     <p class="privacy">La estimación del firmware corresponde al trabajo completo y puede no incluir todos los colores. No equivale al filamento que queda por consumir. Una suma suficiente no garantiza que haya cantidad suficiente de cada color.</p>
-    <h3>Antes de imprimir: gramos por ranura</h3>
-    <p class="privacy">Introduce los gramos de cada color según tu laminador (incluye purga y margen). Deja vacías las ranuras que no uses. Se compara con las bobinas asignadas manualmente a IFS en el inventario.</p>
+    <h3>Antes de imprimir: gramos necesarios</h3>
+    <p class="privacy">Introduce los gramos estimados por tu laminador (incluye purga y margen). Se compara con la bobina asignada manualmente como activa en el inventario.</p>
     <div class="filament-check-grid" id="checkRows"></div>
     <div id="checkResult" class="control-status" role="status"></div>
     <button id="clearCheck" class="quiet" type="button">Limpiar comprobación</button>
@@ -199,7 +203,7 @@
     <p id="maintStatus" class="control-status" role="status"></p>
     <form id="maintForm"><div class="field-grid two"><label>Intervalo de aviso (h)<input id="maintLimit" type="number" min="1" max="100000" step="any" required></label><label>Horas anteriores no registradas (h)<input id="maintPrior" type="number" min="0" max="100000" step="any" required></label></div><div class="dual-actions"><button class="primary" type="submit">Guardar intervalo y horas</button><button id="maintenanceDone" type="button" class="quiet">Marcar realizado</button></div></form>
     <p id="maintDate" class="privacy"></p>
-    <p class="privacy">Contador aproximado basado en la duración de trabajos cerrados observados por el panel, no en el contador de fábrica. Ajusta el intervalo según el manual y el uso de tu AD5X. El aviso también aparece en las notificaciones si están activadas.</p>
+    <p class="privacy">Contador aproximado basado en la duración de trabajos cerrados observados por el panel, no en el contador de fábrica. Ajusta el intervalo según el manual y el uso de tu AD5M. El aviso también aparece en las notificaciones si están activadas.</p>
   </section>
   <section data-pane="profiles" hidden>
     <h3>Perfiles de precalentamiento</h3>
@@ -213,8 +217,8 @@
   </section>
 </dialog>
 <dialog id="aboutDialog" class="history-dialog">
-  <div class="dialog-head"><div><h2>AD5X Control Center</h2><p>Community Edition · 0.6.1-ce.1</p></div><button id="closeAbout" type="button" class="quiet" aria-label="Cerrar información">✕</button></div>
-  <p>Proyecto independiente de código abierto para la Flashforge AD5X, impulsado por @KokoZero. No está afiliado a Flashforge.</p>
+  <div class="dialog-head"><div><h2>AD5M Control Center</h2><p>Community Edition · 0.1.0-ad5m.1</p></div><button id="closeAbout" type="button" class="quiet" aria-label="Cerrar información">✕</button></div>
+  <p>Adaptación independiente de código abierto para la Flashforge Adventurer 5M (AD5M), basada en ad5x-control-center de @KokoZero. No está afiliada a Flashforge.</p>
   <p>Licencia GNU GPL v3. Puedes usar, estudiar, modificar y redistribuir este software conforme a los términos de la licencia. Se entrega sin garantía.</p>
   <p class="privacy">El código fuente correspondiente y las instrucciones de compilación acompañan la publicación del APK. No compartas tu PIN ni tus claves personales.</p>
   <details><summary>Leer la licencia completa (inglés)</summary><pre class="license-text">                    GNU GENERAL PUBLIC LICENSE

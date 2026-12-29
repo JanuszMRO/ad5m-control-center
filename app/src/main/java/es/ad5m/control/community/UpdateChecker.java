@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-package es.ad5x.control.community;
+package es.ad5m.control.community;
 
 import android.content.SharedPreferences;
 import android.os.SystemClock;
@@ -15,8 +15,9 @@ import java.util.concurrent.Executors;
 
 /** Opt-in public release metadata check. No credentials, APK downloads, or printer access. */
 final class UpdateChecker {
-    static final String RELEASES = "https://github.com/kokozero/ad5x-control-center/releases";
-    private static final String API = "https://api.github.com/repos/kokozero/ad5x-control-center/releases?per_page=30";
+    // Fork release endpoint: point these to your own GitHub fork when publishing AD5M releases.
+    static final String RELEASES = "";
+    private static final String API = "";
     private static final long DAILY = 24L*60*60*1000, MANUAL_GAP=10000;
     private final SharedPreferences prefs;
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
@@ -60,6 +61,7 @@ final class UpdateChecker {
     }
     synchronized void close(){closed=true;worker.shutdownNow();}
     private static String fetch() throws Exception {
+        if(API.isEmpty())return "";
         HttpsURLConnection c=(HttpsURLConnection)new URL(API).openConnection();
         try{
             c.setInstanceFollowRedirects(false);
@@ -67,7 +69,7 @@ final class UpdateChecker {
             c.setConnectTimeout(5000);c.setReadTimeout(5000);
             c.setUseCaches(false);
             c.setRequestProperty("Accept","application/vnd.github+json");
-            c.setRequestProperty("User-Agent","AD5X-Control-Center-Community");
+            c.setRequestProperty("User-Agent","AD5M-Control-Center-Community");
             if(c.getResponseCode()!=200)throw new java.io.IOException("Release endpoint unavailable");
             ByteArrayOutputStream buffer=new ByteArrayOutputStream();
             long until=SystemClock.elapsedRealtime()+7000;

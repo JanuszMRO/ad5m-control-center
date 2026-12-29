@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-package es.ad5x.control.community;
+package es.ad5m.control.community;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -8,9 +8,9 @@ import java.util.regex.Pattern;
 
 /** Only recognise official Community Edition release tags and their named APKs. */
 final class ReleaseVersion implements Comparable<ReleaseVersion> {
-    static final String CURRENT = "v0.6.1-ce.1";
-    static final String PREFIX = "AD5X-Control-Center-Community-";
-    private static final Pattern TAG = Pattern.compile("^v(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})(?:-ce\\.([1-9][0-9]{0,5}))?$");
+    static final String CURRENT = "v0.1.0-ad5m.1";
+    static final String PREFIX = "AD5M-Control-Center-Community-";
+    private static final Pattern TAG = Pattern.compile("^v(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})\\.(0|[1-9][0-9]{0,5})(?:-(?:ad5m|ce)\\.([1-9][0-9]{0,5}))?$");
     final String tag;
     private final int major, minor, patch, candidate;
     private ReleaseVersion(String tag,int major,int minor,int patch,int candidate){

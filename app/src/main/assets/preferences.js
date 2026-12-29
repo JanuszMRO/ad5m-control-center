@@ -25,7 +25,7 @@ function renderUpdateState(){
   $("autoUpdates").disabled=!supported;
   $("checkNow").disabled=!supported||updateState.busy===true||updateState.retryAllowed===false;
   $("openReleases").disabled=!supported;
-  const available=updateState.status==="available"&&typeof updateState.tag==="string"&&/^v\d+\.\d+\.\d+(?:-ce\.\d+)?$/.test(updateState.tag);
+  const available=updateState.status==="available"&&typeof updateState.tag==="string"&&/^v\d+\.\d+\.\d+(?:-(?:ad5m|ce)\.\d+)?$/.test(updateState.tag);
   $("updatesButton").textContent=available&&updateState.enabled?I18n.t("Actualización disponible"):I18n.t("Actualizaciones");
   $("updatesButton").classList.toggle("available",available&&updateState.enabled===true);
   let title=I18n.t("No se han buscado actualizaciones."),level="";
@@ -78,7 +78,7 @@ function initPreferences(){
   });
   $("checkNow").addEventListener("click",()=>tryUpdateCheck(true));
   $("openReleases").addEventListener("click",()=>{if(updateSupported())native.openReleases();});
-  window.addEventListener("ad5xlang",()=>{showAppearance(false);renderUpdateState();});
+  window.addEventListener("ad5mlang",()=>{showAppearance(false);renderUpdateState();});
   renderUpdateState();if(updateState.enabled)tryUpdateCheck(false);
   // Automatic network requests are gated in the native layer (24 h). Never poll in the background.
   setInterval(()=>{if(preferencesActive&&updateSupported()){renderUpdateState();}},2500);

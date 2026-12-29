@@ -2,26 +2,26 @@
 
 ## Build with Android Studio / Gradle
 
-Requirements: JDK 17, Android SDK Platform 34, Android Build Tools 34.0.0 or a compatible version, Android Gradle Plugin 8.7.3 and Gradle 8.9. The source project does not vendor the Gradle wrapper or dependencies. Use the Gradle version installed locally or select it when Android Studio opens the project.
+Requirements: JDK 17+, Android SDK Platform 34, Android Build Tools 34.0.0 or a compatible version. You can use the included Gradle wrapper or open the project in Android Studio.
 
 ```sh
-gradle :app:assembleDebug
-gradle :app:assembleRelease
+./gradlew :app:assembleDebug
+./gradlew :app:assembleRelease
 ```
 
 Debug is signed by the standard local SDK debug key; outputs are in `app/build/outputs/apk/`. Release is unsigned by default. Release signing credentials must not be added to Gradle files or the repository. You can use Android Studio's signed APK wizard or the Android SDK tools.
 
 ## Direct build (Linux / Bash)
 
-The Community Edition APK is built directly from the same Java and asset sources with Android SDK tools and the Eclipse Compiler for Java. Obtain these tools separately. No third-party tool binary is distributed here.
+The Community Edition APK can also be built directly from the same Java and asset sources with Android SDK tools and either `javac --release 8` or the Eclipse Compiler for Java (`ECJ_JAR`). Obtain these tools separately. No third-party tool binary is distributed here.
 
 ```sh
 export ANDROID_SDK_ROOT=/path/to/android-sdk
-export ECJ_JAR=/path/to/ecj.jar
+# Optional: export ECJ_JAR=/path/to/ecj.jar (falls back to javac --release 8)
 bash scripts/build-direct.sh
 ```
 
-For custom installations set `ANDROID_BUILD_TOOLS` and `ANDROID_JAR` explicitly. The direct script produces `build-direct/AD5X-Control-Center-CE-unsigned.apk`. Version metadata in the script and Gradle must agree. Use an empty build output for a release (delete only local generated output after checking its path). The direct build was verified in the project workspace; the separate Gradle workflow was not executed there.
+For custom installations set `ANDROID_BUILD_TOOLS` and `ANDROID_JAR` explicitly. The direct script produces `build-direct/AD5M-Control-Center-CE-unsigned.apk`. Version metadata in the script and Gradle must agree. Use an empty build output for a release (delete only local generated output after checking its path).
 
 ## Local tests
 
@@ -34,11 +34,10 @@ node tests/instruments.test.js
 node tests/preferences.test.js
 ```
 
-Standalone JVM tests use a JDK, ECJ, Android API 34 android.jar, and a standalone `org.json` jar (not Android's host stubs). Obtain the JSON-java library separately from Maven Central.
+Standalone JVM tests use a JDK (`javac --release 8` or `ECJ_JAR`), Android `android.jar`, and a standalone `org.json` jar (not Android's host stubs). Obtain the JSON-java library separately from Maven Central.
 
 ```sh
-export ECJ_JAR=/path/to/ecj.jar
-export ANDROID_JAR=/path/to/android-sdk/platforms/android-34/android.jar
+export ANDROID_SDK_ROOT=/path/to/android-sdk
 export JSON_TEST_JAR=/path/to/json.jar
 bash scripts/test-jvm.sh
 ```
@@ -61,8 +60,8 @@ Use the published release's existing private key for follow-up releases. The APK
 ```sh
 # Android Build Tools on PATH; apksigner prompts for passwords.
 apksigner sign --ks /secure/location/release.p12 \
-  --ks-key-alias ad5x-community --out community.apk \
-  build-direct/AD5X-Control-Center-CE-unsigned.apk
+  --ks-key-alias ad5m-community --out community.apk \
+  build-direct/AD5M-Control-Center-CE-unsigned.apk
 apksigner verify --verbose --print-certs community.apk
 sha256sum community.apk
 ```

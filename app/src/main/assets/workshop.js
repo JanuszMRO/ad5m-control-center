@@ -98,7 +98,7 @@ function renderSpools(){
   for(const x of workshop.spools){
     const row=document.createElement("div"),main=document.createElement("div"),title=document.createElement("strong"),sub=document.createElement("small"),actions=document.createElement("div");
     row.className="spool-row";actions.className="spool-actions";title.textContent=x.name;
-    sub.textContent=W.t(x.material)+" · "+(x.slot?"IFS "+x.slot:W.t("Reserva"))+" · "+num(x.g)+" g · "+money(x.price)+"/kg"+(x.g<100?W.t(" · stock bajo"):"");
+    sub.textContent=W.t(x.material)+" · "+(x.slot?W.t("Bobina activa"):W.t("Reserva"))+" · "+num(x.g)+" g · "+money(x.price)+"/kg"+(x.g<100?W.t(" · stock bajo"):"");
     main.append(title,sub);
     for(const [label,fn] of [[W.t("Usar gramos"),()=>consumeSpool(x)],[W.t("Editar"),()=>editSpool(x)],[W.t("Eliminar"),()=>{if(confirm(W.t("¿Eliminar ")+x.name+W.t(" del inventario?"))&&save({...workshop,spools:workshop.spools.filter(y=>y.id!==x.id)})){resetSpoolForm();renderSpools();}}]]){
       const b=document.createElement("button");b.type="button";b.className="quiet";b.textContent=label;b.addEventListener("click",fn);actions.append(b);
@@ -130,9 +130,10 @@ function renderProfiles(){
     }list.append(row);
   }
 }
+let cameraFailures=0;
 function cameraAllowed(){return !!(native&&mode==="live"&&config.serial&&typeof native.requestCamera==="function"&&visible&&$("workshop").open&&activeTab==="camera");}
 function stopCamera(){
-  cameraOn=false;cameraPending=false;cameraId++;clearTimeout(cameraTimer);
+  cameraOn=false;cameraPending=false;cameraFailures=0;cameraId++;clearTimeout(cameraTimer);
   $("toggleCamera").textContent=W.t("Activar vista");$("cameraImage").hidden=true;$("cameraImage").removeAttribute("src");$("cameraStatus").hidden=false;$("cameraStatus").textContent=W.t("Vista detenida.");
 }
 function cameraTick(){
@@ -140,15 +141,22 @@ function cameraTick(){
   if(cameraPending)return;
   const id=++cameraId;
   try{cameraPending=native.requestCamera(id);}catch(_){cameraPending=false;}
-  if(!cameraPending){cameraTimer=setTimeout(cameraTick,2000);return;}
-  cameraTimer=setTimeout(()=>{if(cameraOn&&cameraId===id){cameraPending=false;$("cameraImage").hidden=true;$("cameraStatus").hidden=false;$("cameraStatus").textContent=W.t("Sin respuesta de cámara. Reintentando…");cameraTick();}},8000);
+  if(!cameraPending){cameraTimer=setTimeout(cameraTick,300);return;}
+  cameraTimer=setTimeout(()=>{if(cameraOn&&cameraId===id){cameraPending=false;cameraFailures++;if(cameraFailures>=3){$("cameraImage").hidden=true;$("cameraStatus").hidden=false;$("cameraStatus").textContent=W.t("Sin respuesta de cámara. Reintentando…");}cameraTick();}},3500);
 }
 if(typeof window!=="undefined")window.cameraResult=(id,data,error)=>{
   if(id!==cameraId||!cameraOn||!cameraAllowed())return;
   clearTimeout(cameraTimer);cameraPending=false;
-  if(error||typeof data!=="string"||!data.startsWith("data:image/jpeg;base64,")){$("cameraImage").hidden=true;$("cameraStatus").hidden=false;$("cameraStatus").textContent=W.nativeText(error)||W.t("Imagen no disponible.");}
-  else{$("cameraImage").src=data;$("cameraImage").hidden=false;$("cameraStatus").hidden=true;}
-  cameraTimer=setTimeout(cameraTick,2500);
+  if(error||typeof data!=="string"||!data.startsWith("data:image/jpeg;base64,")){
+    cameraFailures++;
+    if(cameraFailures>=3){$("cameraImage").hidden=true;$("cameraStatus").hidden=false;$("cameraStatus").textContent=W.nativeText(error)||W.t("Imagen no disponible.");}
+    cameraTimer=setTimeout(cameraTick,500);
+  }
+  else{
+    cameraFailures=0;
+    $("cameraImage").src=data;$("cameraImage").hidden=false;$("cameraStatus").hidden=true;
+    cameraTimer=setTimeout(cameraTick,250);
+  }
 };
 function workshopVisibility(on){if(!on&&cameraOn)stopCamera();if(on&&$("workshop").open&&activeTab==="maintenance")renderMaintenance();}
 function selectTab(tab){

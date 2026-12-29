@@ -19,18 +19,24 @@ function fmtDuration(value){
   if(value===null||value<0||!Number.isFinite(value))return "—";
   const n=Math.floor(value);return n>=3600?Math.floor(n/3600)+" h "+String(Math.floor(n%3600/60)).padStart(2,"0")+" min":Math.floor(n/60)+" min "+String(n%60).padStart(2,"0")+" s";
 }
-function slotModels(info){
-  const list=info&&Array.isArray(info.slotInfos)?info.slotInfos.filter(x=>x&&typeof x==="object"):[];
-  const zeroBased=list.some(x=>numeric(x,"slotId")===0);
-  return Array.from({length:4},(_,i)=>{
-    const slot=list.find(x=>numeric(x,"slotId")===i+(zeroBased?0:1));
-    if(!slot)return {name:"—",state:L.t("Sin datos"),color:null,empty:false};
-    const present=slot.hasFilament;
-    const known=present===true||present===false||present===1||present===0||present==="true"||present==="false";
-    const filled=present===true||present===1||present==="true";
-    const c=typeof slot.materialColor==="string"&&/^#[a-fA-F0-9]{6}$/.test(slot.materialColor)?slot.materialColor:null;
-    return {name:known&&!filled?"—":(typeof slot.materialName==="string"&&slot.materialName.trim()?slot.materialName:"—"),state:known?(filled?L.t("Cargado"):L.t("Vacío")):L.t("No informado"),color:known&&!filled?null:c,empty:known&&!filled};
-  });
+function parseLight(v){
+  if(v===true||v===1)return "open";
+  if(v===false||v===0)return "close";
+  if(typeof v!=="string")return "";
+  const s=v.trim().toLowerCase();
+  if(["open","on","1","true"].includes(s))return "open";
+  if(["close","off","0","false"].includes(s))return "close";
+  return "";
+}
+function singleSpoolModel(o){
+  const type=o&&typeof o.rightFilamentType==="string"&&o.rightFilamentType.trim()?o.rightFilamentType.trim():"";
+  const present=o?o.filamentStatus:undefined;
+  const known=present===true||present===false||present===1||present===0||present==="true"||present==="false"||present==="loaded"||present==="empty"||present==="open"||present==="close";
+  const filled=present===true||present===1||present==="true"||present==="loaded"||present==="open";
+  const inv=(typeof workshop!=="undefined"&&mode==="live"&&Array.isArray(workshop.spools))?workshop.spools.find(s=>s&&s.slot===1):null;
+  const name=known&&!filled?"—":(type||(inv?inv.name:"—"));
+  const state=known?(filled?L.t("Cargado"):L.t("Vacío")):(inv?inv.material+" · "+Math.round(inv.g)+" g":L.t("Sin datos"));
+  return {name,state,color:known&&!filled?null:(inv?"#65e5b6":null),empty:known&&!filled};
 }
 function normalize(o){
   const state=typeof o.status==="string"?o.status.toLowerCase():"";
@@ -43,7 +49,8 @@ function normalize(o){
     layer:job?bounded(o,"printLayer",0,1e7):null,layers:job?bounded(o,"targetPrintLayer",1,1e7):null,
     nozzle:temp(o,"rightTemp"),nozzleTarget:temp(o,"rightTargetTemp"),bed:temp(o,"platTemp"),bedTarget:temp(o,"platTargetTemp"),
     speed:bounded(o,"printSpeedAdjust",0,500),fan:bounded(o,"coolingFanSpeed",0,100),
-    error:typeof o.errorCode==="string"?o.errorCode.trim():"",firmware:typeof o.firmwareVersion==="string"?o.firmwareVersion:"",slots:slotModels(o.matlStationInfo)};
+    light:parseLight(o.lightStatus),nozzleModel:typeof o.nozzleModel==="string"?o.nozzleModel.trim():"",
+    error:typeof o.errorCode==="string"?o.errorCode.trim():"",firmware:typeof o.firmwareVersion==="string"?o.firmwareVersion:"",spool:singleSpoolModel(o)};
   return x;
 }
 function setConnection(kind,text,message,level=""){
@@ -60,15 +67,14 @@ function renderEmpty(){
   $("progress").textContent="—";$("bar").style.width="0%";$("track").removeAttribute("aria-valuenow");
   $("fan").textContent=L.t("Ventilador —");$("firmware").textContent=L.t("Firmware ")+"—";
   $("updated").textContent=L.t("Sin lecturas recibidas");
-  renderSlots(slotModels(null));
+  renderSpool(singleSpoolModel(null));
   drawChart();if(typeof refreshInstruments==="function")refreshInstruments(null,null,0);
 }
-function renderSlots(slots){
-  Array.from($("slots").children).forEach((el,i)=>{
-    const s=slots[i];el.className="slot"+(s.empty?" empty":"");
-    const spool=el.querySelector(".spool");spool.style.setProperty("--filament",s.color||"#687984");
-    el.querySelector("span").textContent=s.name;el.querySelector("small").textContent=s.state;
-  });
+function renderSpool(s){
+  const el=$("slots").firstElementChild;if(!el)return;
+  el.className="slot single"+(s.empty?" empty":"");
+  const spool=el.querySelector(".spool");spool.style.setProperty("--filament",s.color||"#687984");
+  el.querySelector("span").textContent=s.name;el.querySelector("small").textContent=s.state;
 }
 function addPoint(x){
   const now=Date.now();
@@ -89,9 +95,9 @@ function display(raw,sampledAt=Date.now()){
   $("nozzle").textContent=formatTemp(x.nozzle);$("nozzleTarget").textContent=formatTemp(x.nozzleTarget);
   $("bed").textContent=formatTemp(x.bed);$("bedTarget").textContent=formatTemp(x.bedTarget);
   $("fan").textContent=L.t("Ventilador ")+(x.fan===null?"—":Math.round(x.fan)+" %");
-  $("firmware").textContent=L.t("Firmware ")+(mode==="demo"?L.t("simulado"):x.firmware||"—");
+  $("firmware").textContent=L.t("Firmware ")+(mode==="demo"?L.t("simulado"):x.firmware||"—")+(x.nozzleModel?" · "+x.nozzleModel:"");
   $("updated").textContent=(mode==="demo"?L.t("Simulación"):L.t("Última lectura"))+" · "+new Date(staleAt).toLocaleTimeString(L.locale());
-  renderSlots(x.slots);if(mode==="demo")addPoint(x);drawChart();
+  renderSpool(x.spool);if(mode==="demo")addPoint(x);drawChart();
   if(mode==="demo")setConnection("demo",L.t("Simulación"),L.t("Demostración: datos ficticios. El monitor real sigue separado y no usa estos datos."),"warning");
   else if(x.state==="error"||(x.error&&!["0","0000","E0000"].includes(x.error)))setConnection("online",L.t("Conectada"),L.t("Aviso de la impresora: ")+(x.error||L.t("estado de error"))+L.t(". Consulta su pantalla."),"error");
   else setConnection("online",L.t("Conectada"),L.t("Monitorización local · activa en segundo plano"));
@@ -132,7 +138,7 @@ function schedule(ms){
   timer=setTimeout(()=>{timer=null;poll();},ms);
 }
 function makeDemo(t){
-  return {status:"printing",printFileName:"Soporte_tablet.3mf",printProgress:Math.min(.97,.68+t*.0006),estimatedTime:Math.max(60,5040-t*3),printDuration:2700+t*3,printLayer:Math.min(190,Math.floor(128+t*.1)),targetPrintLayer:190,rightTemp:220+2*Math.sin(t/3),rightTargetTemp:220,platTemp:60+.75*Math.sin(t/5),platTargetTemp:60,coolingFanSpeed:100,printSpeedAdjust:100,matlStationInfo:{slotInfos:[{slotId:1,hasFilament:true,materialName:"PLA",materialColor:"#eeeeee"},{slotId:2,hasFilament:true,materialName:"PLA",materialColor:"#e96061"},{slotId:3,hasFilament:true,materialName:"PETG",materialColor:"#508fdf"},{slotId:4,hasFilament:false}]}};
+  return {status:"printing",printFileName:"Soporte_tablet.3mf",printProgress:Math.min(.97,.68+t*.0006),estimatedTime:Math.max(60,5040-t*3),printDuration:2700+t*3,printLayer:Math.min(190,Math.floor(128+t*.1)),targetPrintLayer:190,rightTemp:220+2*Math.sin(t/3),rightTargetTemp:220,platTemp:60+.75*Math.sin(t/5),platTargetTemp:60,coolingFanSpeed:100,printSpeedAdjust:100,lightStatus:"open",nozzleModel:"0.4 mm",filamentStatus:true,rightFilamentType:"PLA",estimatedRightWeight:42};
 }
 // The native service owns sampling and the rolling history. WebView polls only
 // the in-memory snapshot; it never creates or duplicates real graph samples.
@@ -204,18 +210,20 @@ function openSettings(){
   $("pin").type="password";$("showPin").textContent=L.t("Ver");$("awake").checked=config.awake!==false;$("alerts").checked=config.alerts!==false;
   $("formError").textContent="";$("settings").showModal();
 }
-const controlLabels={PAUSE:"Pausar la impresión",RESUME:"Reanudar la impresión",CANCEL:"Cancelar la impresión",PLA:"Precalentar PLA (extrusor 210 °C y cama 50 °C)",PETG:"Precalentar PETG (extrusor 235 °C y cama 60 °C)",TPU:"Precalentar TPU (extrusor 230 °C y cama 40 °C)",COOL:"Apagar los calentadores"};
+const controlLabels={PAUSE:"Pausar la impresión",RESUME:"Reanudar la impresión",CANCEL:"Cancelar la impresión",PLA:"Precalentar PLA (extrusor 210 °C y cama 50 °C)",PETG:"Precalentar PETG (extrusor 235 °C y cama 60 °C)",TPU:"Precalentar TPU (extrusor 230 °C y cama 40 °C)",COOL:"Apagar los calentadores",LIGHT_ON:"Encender luz",LIGHT_OFF:"Apagar luz",TEMP:"Ajustar temperatura"};
 function commandAllowed(action,d){
   if(!d)return false;
   const s=typeof d.status==="string"?d.status.toLowerCase():"";
+  if(action==="LIGHT_ON"||action==="LIGHT_OFF")return !!s;
   const name=typeof d.printFileName==="string"?d.printFileName.trim():"";
   const p=s==="pause"||s==="paused";
   const err=typeof d.errorCode==="string"?d.errorCode.trim():"";
-  if((action==="RESUME"||["PLA","PETG","TPU","SPEED","FAN"].includes(action))&&err&&!["0","0000","E0000"].includes(err))return false;
+  if((action==="RESUME"||["PLA","PETG","TPU","TEMP","SPEED","FAN"].includes(action))&&err&&!["0","0000","E0000"].includes(err))return false;
   if(action==="SPEED"||action==="FAN")return !!name&&s==="printing";
   if(action==="PAUSE")return !!name&&s==="printing";
   if(action==="RESUME")return !!name&&p;
   if(action==="CANCEL")return !!name&&(s==="printing"||p);
+  if(action==="TEMP")return s==="ready"||(!!name&&(s==="printing"||p));
   if(["PLA","PETG","TPU"].includes(action))return s==="ready";
   if(action==="COOL")return s==="ready"||(s==="heating"&&!name&&numeric(d,"printProgress")===0&&numeric(d,"printDuration")===0);
   return false;
@@ -228,6 +236,7 @@ function refreshControls(){
   for(const btn of document.querySelectorAll("[data-command]"))btn.disabled=!ready||controlBusy||!commandAllowed(btn.dataset.command,liveRaw);
   if($("currentSpeed"))$("currentSpeed").textContent=ready&&numeric(liveRaw,"printSpeedAdjust")!==null?numeric(liveRaw,"printSpeedAdjust")+" %":"—";
   if($("currentFan"))$("currentFan").textContent=ready&&numeric(liveRaw,"coolingFanSpeed")!==null?numeric(liveRaw,"coolingFanSpeed")+" %":"—";
+  if($("currentLight")){const ls=ready?parseLight(liveRaw.lightStatus):"";$("currentLight").textContent=ls==="open"?L.t("Encendida"):ls==="close"?L.t("Apagada"):"—";}
   if(typeof updatePresetLabels==="function")updatePresetLabels();
   const el=$("controlStatus");
   el.textContent=L.nativeText(controlMessage)||(ready?L.t("Selecciona una acción."):L.t("Conecta el monitor para habilitar las acciones."));
@@ -241,11 +250,17 @@ function sendCommand(a){
     const input=$(a==="SPEED"?"speedInput":"fanInput"),v=Number(input.value);
     if(!input.value||!input.checkValidity()||!Number.isInteger(v)){input.reportValidity();return;}
     actual=a+":"+v;label=(a==="SPEED"?L.t("Ajustar velocidad"):L.t("Ajustar ventilador de capa"))+L.t(" a ")+v+" %";
+  }else if(a==="TEMP"){
+    const nInput=$("tempNozzleInput"),bInput=$("tempBedInput");
+    const nVal=Number(nInput.value),bVal=Number(bInput.value);
+    if(!nInput.value||!nInput.checkValidity()||!Number.isInteger(nVal)||nVal<0||nVal>280){nInput.reportValidity();return;}
+    if(!bInput.value||!bInput.checkValidity()||!Number.isInteger(bVal)||bVal<0||bVal>110){bInput.reportValidity();return;}
+    actual="TEMP:"+nVal+":"+bVal;label=L.t("Precalentar extrusor ")+nVal+L.t(" °C y cama ")+bVal+" °C";
   }else if(["PLA","PETG","TPU"].includes(a)&&typeof activeProfile==="function"){
     const p=activeProfile(a);actual=a+":"+p.n+":"+p.b;label=L.t("Precalentar ")+a+L.t(" (extrusor ")+p.n+L.t(" °C y cama ")+p.b+" °C)";
   }
   let prompt=label+"?";
-  if(["PAUSE","RESUME","CANCEL","SPEED","FAN"].includes(a))prompt+=("\n"+L.t("Trabajo: "))+name+(a==="CANCEL"?("\n"+L.t("La impresión se perderá.")):"");
+  if(["PAUSE","RESUME","CANCEL","SPEED","FAN","TEMP"].includes(a)&&name)prompt+=("\n"+L.t("Trabajo: "))+name+(a==="CANCEL"?("\n"+L.t("La impresión se perderá.")):"");
   else if(a!=="COOL")prompt+=("\n"+L.t("Comprueba las temperaturas de tu filamento y permanece junto a la impresora. Apaga los calentadores cuando termines."));
   if(!confirm(prompt))return;
   try{
@@ -280,7 +295,12 @@ function init(){
   $("closeAbout").addEventListener("click",()=>$("aboutDialog").close());
   $("settingsButton").addEventListener("click",openSettings);
   $("controlsButton").addEventListener("click",()=>{
-    if(liveRaw){for(const [id,key,min,max] of [["speedInput","printSpeedAdjust",50,150],["fanInput","coolingFanSpeed",0,100]]){const n=numeric(liveRaw,key);if(n!==null&&n>=min&&n<=max)$(id).value=Math.round(n);}}
+    if(liveRaw){
+      for(const [id,key,min,max] of [["speedInput","printSpeedAdjust",50,150],["fanInput","coolingFanSpeed",0,100]]){const n=numeric(liveRaw,key);if(n!==null&&n>=min&&n<=max)$(id).value=Math.round(n);}
+      const nzTarget=numeric(liveRaw,"rightTargetTemp"),bedTarget=numeric(liveRaw,"platTargetTemp");
+      if(nzTarget!==null&&nzTarget>=0&&nzTarget<=280)$("tempNozzleInput").value=Math.round(nzTarget||210);
+      if(bedTarget!==null&&bedTarget>=0&&bedTarget<=110)$("tempBedInput").value=Math.round(bedTarget||50);
+    }
     refreshControls();$("controls").showModal();
   });
   $("closeControls").addEventListener("click",()=>$("controls").close());
@@ -300,7 +320,7 @@ function init(){
   $("forgetConfig").addEventListener("click",()=>{if(!native)return;if(!confirm(L.t("¿Eliminar de esta tablet la IP, número de serie y PIN guardados?")))return;native.forgetConfig();config={};if(typeof resetFilamentCheck==="function")resetFilamentCheck();if(typeof loadWorkshop==="function")loadWorkshop();$("pin").value="";$("settings").close();goNone();});
   $("demoButton").addEventListener("click",()=>{if(mode==="demo"&&native){if(config.ip&&config.serial&&config.pin)live();else goNone();}else startDemo();});
   window.addEventListener("resize",drawChart);
-  window.addEventListener("ad5xlang",()=>{
+  window.addEventListener("ad5mlang",()=>{
     $("demoButton").textContent=L.t(mode==="demo"?(native?"Salir de demo":"Reiniciar demo"):"Demostración");
     if(mode==="none")goNone();else poll();
     if($("jobHistory").open)renderHistory();
@@ -315,4 +335,4 @@ function init(){
   }
 }
 if(typeof window!=="undefined")document.addEventListener("DOMContentLoaded",init);
-if(typeof module!=="undefined")module.exports={normalize,slotModels,numeric,formatTemp,fmtDuration,makeDemo,cleanHistory,freshSnapshot,commandAllowed};
+if(typeof module!=="undefined")module.exports={normalize,singleSpoolModel,parseLight,numeric,formatTemp,fmtDuration,makeDemo,cleanHistory,freshSnapshot,commandAllowed};
